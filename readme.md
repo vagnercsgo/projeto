@@ -1,0 +1,4 @@
+- Projeto Lanchonete Raízes do Nordeste;
+- Objetivo: informatizar a lanchonete Raízes do Nordeste, trazendo toda a linha de produção, desde estoque até a saída do pedido, para um ambiente moderno e fácil de usar.
+- Tecnologias Planejadas: Python + FastAPI + SQLAlchemy + Alembic + SQLite;
+- Estado Atual: em desenvolvimento.
