@@ -24,7 +24,7 @@ Estado, enumerador ('AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 
 - Entidade Produtos
 Id Produto, número inteiro, obrigatório (Chave Primária)
 Nome Produto, texto, obrigatório
-Tipo, enumerador ('BEBIDA' ou 'COMIDA'), obrigatório (para o MVP, vou manter assim mesmo)
+Tipo, enumerador ('BEBIDA' ou 'COMIDA'), obrigatório
 Descrição, texto, obrigatório
 Ativo, verdadeiro/falso, obrigatório
 Preço, número com 2 casas decimais, obrigatório (sempre maior que zero)
