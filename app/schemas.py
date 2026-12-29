@@ -24,3 +24,28 @@ class ProdutoResponse(ProdutoCreate):
     id: int
     ativo: bool
     model_config = ConfigDict(from_attributes=True)
+
+class EstoqueCreate(BaseModel):
+    unidade_id: int
+    produto_id: int
+    quantidade: int = Field(ge=0)
+
+class EstoqueResponse(EstoqueCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+class UsuarioCreate(BaseModel):
+    nome_completo: str
+    email: str
+    senha: str
+    tipo: Literal["ADMIN", "OPERADOR", "CLIENTE"]
+    consentimento_fidelidade: bool = False
+
+class UsuarioResponse(BaseModel):
+    id: int
+    nome_completo: str
+    email: str
+    tipo: Literal["ADMIN", "OPERADOR", "CLIENTE"]
+    ativo: bool
+    consentimento_fidelidade: bool
+    saldo_fidelidade: int
+    model_config = ConfigDict(from_attributes=True)
