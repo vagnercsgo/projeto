@@ -1,12 +1,30 @@
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from app.database import get_db
 from app.models import Unidade, Produto, Estoque, Usuario
 from app.schemas import UnidadeCreate, UnidadeResponse, ProdutoCreate, ProdutoResponse, EstoqueCreate, EstoqueResponse, UsuarioCreate, UsuarioResponse, LoginRequest, TokenResponse
-from app.security import gerar_hash_senha, verificar_senha, criar_token_acesso
+from app.security import gerar_hash_senha, verificar_senha, criar_token_acesso, decodificar_token
 
 app = FastAPI()
+security = HTTPBearer(auto_error=False)
+
+def obter_usuario_atual(credenciais: HTTPAuthorizationCredentials | None = Depends(security), db: Session = Depends(get_db)):
+    if credenciais is None:
+        raise HTTPException(status_code=401, detail="Token não informado")
+
+    payload = decodificar_token(credenciais.credentials)
+    
+    if payload is None:
+        raise HTTPException(status_code=401, detail="Token inválido ou expirado")
+    
+    usuario = db.get(Usuario, int(payload["sub"]))
+
+    if usuario is None or usuario.ativo is False:
+        raise HTTPException(status_code=401, detail="Usuário não encontrado")
+
+    return usuario
 
 @app.get("/health")
 def health_check():
@@ -88,6 +106,10 @@ def criar_usuario(dados: UsuarioCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(usuario)
     return usuario
+
+@app.get("/usuarios/me", response_model=UsuarioResponse)
+def meu_perfil(usuario_atual: Usuario = Depends(obter_usuario_atual)):
+    return usuario_atual
 
 @app.post("/login", response_model=TokenResponse)
 def login(dados: LoginRequest, db: Session = Depends(get_db)):
