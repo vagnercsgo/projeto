@@ -3,8 +3,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 from app.database import get_db
 from app.models import Unidade, Produto, Estoque, Usuario
-from app.schemas import UnidadeCreate, UnidadeResponse, ProdutoCreate, ProdutoResponse, EstoqueCreate, EstoqueResponse, UsuarioCreate, UsuarioResponse
-from app.security import gerar_hash_senha
+from app.schemas import UnidadeCreate, UnidadeResponse, ProdutoCreate, ProdutoResponse, EstoqueCreate, EstoqueResponse, UsuarioCreate, UsuarioResponse, LoginRequest, TokenResponse
+from app.security import gerar_hash_senha, verificar_senha, criar_token_acesso
 
 app = FastAPI()
 
@@ -88,3 +88,13 @@ def criar_usuario(dados: UsuarioCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(usuario)
     return usuario
+
+@app.post("/login", response_model=TokenResponse)
+def login(dados: LoginRequest, db: Session = Depends(get_db)):
+    usuario = db.scalar(select(Usuario).where(Usuario.email == dados.email))
+    if usuario is None or verificar_senha(dados.senha, usuario.senha_hash) is False or usuario.ativo is False:
+        raise HTTPException(status_code=401, detail="Email ou senha inválidos")
+    
+    return {
+        "access_token": criar_token_acesso(usuario.id, usuario.tipo)
+    }
